@@ -133,7 +133,6 @@ function listAccount(name: string){
 
 }
 
-
 //main
 parseTransactions("Transactions2014.csv");
 console.log("Welcome to support bank");
