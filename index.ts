@@ -1,14 +1,88 @@
 // need classes for accounts and transactions
 //list all methods - something tracking both
 
-import { readFileSync } from "fs";
+import * as fs from 'fs';
+import * as dfns from 'date-fns';
 
+// transaction and account classes, think we'll need a dictionary of both to avoid coupling? or no transactions on accounts
+class Account {
+    name: string;
+    balance: number;
 
+    constructor(name: string, balance: number) {
+        this.name = name;
+        this.balance = balance;
+    }
+}
+
+class Transaction {
+    date: Date;
+    to: Account;
+    from: Account;
+    ammount: number;
+    narrative: string;
+
+    constructor(date: Date, from: Account, to: Account, narrative: string, ammount: number) {
+        this.date = date;
+        this.ammount = ammount;
+        this.from = from;
+        this.to = to;
+        this.narrative = narrative;
+    }
+}
+
+let transactions: Transaction[] = [];
+let accountNames = new Set<string>();   //track unique names in upper case
+let accounts: Account[] = [];
+
+function findAccount(name: string): Account | null {
+    if (accounts.length > 0) {
+        accounts.forEach((account: Account) => {
+            if (name.toUpperCase() === account.name.toUpperCase()) {
+                return account;
+            }
+        })
+    }
+
+    return null;
+}
 
 //parse csv
-function parseTransactions(filename: string){
-    const transactions = readFileSync("Transactions2014.csv", 'utf-8');
-    console.log(transactions)
+function parseTransactions(filename: string) {
+    const transactionsData = fs.readFileSync(filename, 'utf-8').split('\n');
+    console.log(transactionsData);
 
-} 
+    transactionsData.slice(1, transactionsData.length -1).forEach((line: string) => {        //slice to avoid top
+        const data: string[] = line.split(',');
 
+        const date: Date = dfns.parse(data[0]!, "dd/MM/yyyy", new Date());
+        const from: string = data[1]!;
+        const to: string = data[2]!;
+        const narrative: string = data[3]!;
+        const ammount: number = Number(data[4]);
+
+        let fromAccount: Account | undefined;
+        let toAccount: Account | undefined;
+
+        if(accounts.length !== 0){
+            console.log(`${to} ${from}`)
+            fromAccount = accounts.find(account => account.name.toUpperCase() === from.toUpperCase());
+            toAccount = accounts.find(account => account.name.toUpperCase() === from.toUpperCase());
+        }
+
+        if (!fromAccount) {
+            fromAccount = new Account(from, 0);
+            accounts.push(fromAccount);
+        }
+
+        if (!toAccount) {
+            toAccount = new Account(to, 0);
+            accounts.push(toAccount);
+        }
+
+        transactions.push(new Transaction(date, fromAccount, toAccount, narrative, ammount))
+    });
+}
+
+parseTransactions("Transactions2014.csv");
+console.log(transactions)
