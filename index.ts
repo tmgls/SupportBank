@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as dfns from 'date-fns';
 import * as rs from 'readline-sync';
 import { tr } from 'date-fns/locale';
+import { REFUSED } from 'dns';
 
 // transaction and account classes
 class Account {
@@ -61,7 +62,7 @@ function parseTransactions(filename: string) {
         let fromAccount: Account | undefined;
         let toAccount: Account | undefined;
 
-        if(accounts.length !== 0){
+        if(accounts.length > 0){
             fromAccount = accounts.find(account => account.name.toUpperCase() === from.toUpperCase());
             toAccount = accounts.find(account => account.name.toUpperCase() === to.toUpperCase());
         }
@@ -81,7 +82,7 @@ function parseTransactions(filename: string) {
 }
 
 
-//Evaluate all balances
+//Account functions
 
 function evaluateBalances() {
     if (transactions.length > 0){
@@ -92,7 +93,6 @@ function evaluateBalances() {
     }
 }
 
-//
 function listAll() {
     if (accounts.length > 0){
         evaluateBalances();
@@ -109,10 +109,33 @@ function listAll() {
     }
 }
 
-parseTransactions("Transactions2014.csv");
-listAll();
+function listAccount(name: string){
+    if (accounts.length > 0){
+        const account = accounts.find(account => account.name.toUpperCase() === name.toUpperCase());
 
-//user state machine
+        if(account){
+            transactions.forEach((transaction: Transaction) => {
+                if (transaction.to.name.toUpperCase() === account.name.toUpperCase()){
+                    console.log(`To  : ${account.name}`.padEnd(17) + `From: ${transaction.from.name}`.padEnd(17) +` :${transaction.date.toDateString()}` + ` : £${transaction.ammount}`.padEnd(10) + ` :${transaction.narrative}`);
+                }
+                if (transaction.from.name.toUpperCase() === account.name.toUpperCase()){
+                    console.log(`From: ${account.name}`.padEnd(17) + `To  : ${transaction.to.name}`.padEnd(17) + ` :${transaction.date.toDateString()}` + ` : £${transaction.ammount}`.padEnd(10) + ` :${transaction.narrative}`);
+                }
+            })
+        }
+        else{
+            console.log("Account not found");
+        }
+    }
+    else{
+        console.log("support bank found no accounts")
+    }
+
+}
+
+
+//main
+parseTransactions("Transactions2014.csv");
 console.log("Welcome to support bank");
 
 let quit: boolean = false;
@@ -122,6 +145,13 @@ const listAccountCommand = "List [Account]"
 while(!quit){
     console.log(`\nPlease enter either ${listAllCommand} to list all accounts and balances or ${listAccountCommand} to list all the transactions for [Account]`);
     var userInput = rs.question(`Enter here:`).toUpperCase();
+    let requestAccount = "";
+
+    if(userInput.trim().toUpperCase().startsWith("LIST ") && userInput.trim().toUpperCase().split("LIST ")[1] !== "ALL"){
+        requestAccount = String(userInput.trim().toUpperCase().split("LIST ")[1]);
+        userInput = "LIST ACCOUNT";
+        console.log(requestAccount);
+    }
 
     switch (userInput){
         case "LIST ALL":
@@ -130,5 +160,7 @@ while(!quit){
         case "QUIT":
             quit = true;
             break;
+        case "LIST ACCOUNT":
+            listAccount(requestAccount);
     }
 }
