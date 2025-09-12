@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as dfns from 'date-fns';
+import * as rs from 'readline-sync';
 import { tr } from 'date-fns/locale';
 // transaction and account classes
 class Account {
@@ -89,4 +90,21 @@ function listAll() {
 }
 parseTransactions("Transactions2014.csv");
 listAll();
+//user state machine
+console.log("Welcome to support bank");
+let quit = false;
+const listAllCommand = "List All";
+const listAccountCommand = "List [Account]";
+while (!quit) {
+    console.log(`\nPlease enter either ${listAllCommand} to list all accounts and balances or ${listAccountCommand} to list all the transactions for [Account]`);
+    var userInput = rs.question(`Enter here:`).toUpperCase();
+    switch (userInput) {
+        case "LIST ALL":
+            listAll();
+            break;
+        case "QUIT":
+            quit = true;
+            break;
+    }
+}
 //# sourceMappingURL=index.js.map
