@@ -1,8 +1,19 @@
 import * as fs from 'fs';
 import * as dfns from 'date-fns';
 import * as rs from 'readline-sync';
+import log4js from 'log4js';
 import { tr } from 'date-fns/locale';
 import { REFUSED } from 'dns';
+log4js.configure({
+    appenders: {
+        file: { type: 'fileSync', filename: 'logs/debug.log' }
+    },
+    categories: {
+        default: { appenders: ['file'], level: 'debug' }
+    }
+});
+const logger = log4js.getLogger('index.ts');
+logger.level = "debug";
 // transaction and account classes
 class Account {
     name;
@@ -40,30 +51,36 @@ function findAccount(name) {
 }
 //parse csv
 function parseTransactions(filename) {
-    const transactionsData = fs.readFileSync(filename, 'utf-8').split('\n');
-    transactionsData.slice(1, transactionsData.length).forEach((line) => {
-        const data = line.split(',');
-        const date = dfns.parse(data[0], "dd/MM/yyyy", new Date());
-        const from = data[1];
-        const to = data[2];
-        const narrative = data[3];
-        const ammount = Number(data[4]);
-        let fromAccount;
-        let toAccount;
-        if (accounts.length > 0) {
-            fromAccount = accounts.find(account => account.name.toUpperCase() === from.toUpperCase());
-            toAccount = accounts.find(account => account.name.toUpperCase() === to.toUpperCase());
-        }
-        if (!fromAccount) {
-            fromAccount = new Account(from, 0);
-            accounts.push(fromAccount);
-        }
-        if (!toAccount) {
-            toAccount = new Account(to, 0);
-            accounts.push(toAccount);
-        }
-        transactions.push(new Transaction(date, fromAccount, toAccount, narrative, ammount));
-    });
+    try {
+        const transactionsData = fs.readFileSync(filename, 'utf-8').split('\n');
+        transactionsData.slice(1, transactionsData.length).forEach((line) => {
+            const data = line.split(',');
+            const date = dfns.parse(data[0], "dd/MM/yyyy", new Date());
+            const from = data[1];
+            const to = data[2];
+            const narrative = data[3];
+            const ammount = Number(data[4]);
+            let fromAccount;
+            let toAccount;
+            if (accounts.length > 0) {
+                fromAccount = accounts.find(account => account.name.toUpperCase() === from.toUpperCase());
+                toAccount = accounts.find(account => account.name.toUpperCase() === to.toUpperCase());
+            }
+            if (!fromAccount) {
+                fromAccount = new Account(from, 0);
+                accounts.push(fromAccount);
+            }
+            if (!toAccount) {
+                toAccount = new Account(to, 0);
+                accounts.push(toAccount);
+            }
+            transactions.push(new Transaction(date, fromAccount, toAccount, narrative, ammount));
+        });
+    }
+    catch (e) {
+        let result = e.message;
+        logger.error(result);
+    }
 }
 //Account functions
 function evaluateBalances() {
@@ -110,29 +127,37 @@ function listAccount(name) {
     }
 }
 //main
-parseTransactions("Transactions2014.csv");
+logger.info("Startig up");
+parseTransactions("DodgyTransactions2015.csv");
 console.log("Welcome to support bank");
 let quit = false;
 const listAllCommand = "List All";
 const listAccountCommand = "List [Account]";
 while (!quit) {
-    console.log(`\nPlease enter either ${listAllCommand} to list all accounts and balances or ${listAccountCommand} to list all the transactions for [Account]`);
-    var userInput = rs.question(`Enter here:`).toUpperCase();
-    let requestAccount = "";
-    if (userInput.trim().toUpperCase().startsWith("LIST ") && userInput.trim().toUpperCase().split("LIST ")[1] !== "ALL") {
-        requestAccount = String(userInput.trim().toUpperCase().split("LIST ")[1]);
-        userInput = "LIST ACCOUNT";
-        console.log(requestAccount);
+    try {
+        console.log(`\nPlease enter either ${listAllCommand} to list all accounts and balances or ${listAccountCommand} to list all the transactions for [Account]`);
+        var userInput = rs.question(`Enter here:`).toUpperCase();
+        let requestAccount = "";
+        if (userInput.trim().toUpperCase().startsWith("LIST ") && userInput.trim().toUpperCase().split("LIST ")[1] !== "ALL") {
+            requestAccount = String(userInput.trim().toUpperCase().split("LIST ")[1]);
+            userInput = "LIST ACCOUNT";
+            console.log(requestAccount);
+        }
+        switch (userInput) {
+            case "LIST ALL":
+                listAll();
+                break;
+            case "QUIT":
+                logger.info("Quit by user");
+                quit = true;
+                break;
+            case "LIST ACCOUNT":
+                listAccount(requestAccount);
+        }
     }
-    switch (userInput) {
-        case "LIST ALL":
-            listAll();
-            break;
-        case "QUIT":
-            quit = true;
-            break;
-        case "LIST ACCOUNT":
-            listAccount(requestAccount);
+    catch (e) {
+        let result = e.message;
+        logger.error(String(result));
     }
 }
 //# sourceMappingURL=index.js.map
