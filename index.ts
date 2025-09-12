@@ -1,11 +1,8 @@
-// need classes for accounts and transactions
-//list all methods - something tracking both
-
 import * as fs from 'fs';
 import * as dfns from 'date-fns';
 import { tr } from 'date-fns/locale';
 
-// transaction and account classes, think we'll need a dictionary of both to avoid coupling? or no transactions on accounts
+// transaction and account classes
 class Account {
     name: string;
     balance: number;
@@ -33,7 +30,6 @@ class Transaction {
 }
 
 let transactions: Transaction[] = [];
-let accountNames = new Set<string>();   //track unique names in upper case
 let accounts: Account[] = [];
 
 function findAccount(name: string): Account | null {
@@ -96,6 +92,9 @@ function evaluateBalances() {
         })
     }
 }
+
+
+//
 
 parseTransactions("Transactions2014.csv");
 console.log(transactions.at(-1))
