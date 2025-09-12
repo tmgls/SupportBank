@@ -3,6 +3,7 @@
 
 import * as fs from 'fs';
 import * as dfns from 'date-fns';
+import { tr } from 'date-fns/locale';
 
 // transaction and account classes, think we'll need a dictionary of both to avoid coupling? or no transactions on accounts
 class Account {
@@ -52,7 +53,7 @@ function parseTransactions(filename: string) {
     const transactionsData = fs.readFileSync(filename, 'utf-8').split('\n');
     console.log(transactionsData);
 
-    transactionsData.slice(1, transactionsData.length -1).forEach((line: string) => {        //slice to avoid top
+    transactionsData.slice(1, transactionsData.length).forEach((line: string) => {        //slice to avoid top
         const data: string[] = line.split(',');
 
         const date: Date = dfns.parse(data[0]!, "dd/MM/yyyy", new Date());
@@ -67,7 +68,7 @@ function parseTransactions(filename: string) {
         if(accounts.length !== 0){
             console.log(`${to} ${from}`)
             fromAccount = accounts.find(account => account.name.toUpperCase() === from.toUpperCase());
-            toAccount = accounts.find(account => account.name.toUpperCase() === from.toUpperCase());
+            toAccount = accounts.find(account => account.name.toUpperCase() === to.toUpperCase());
         }
 
         if (!fromAccount) {
@@ -84,5 +85,17 @@ function parseTransactions(filename: string) {
     });
 }
 
+
+//Evaluate all balances
+
+function evaluateBalances() {
+    if (transactions.length > 0){
+        transactions.forEach((transaction: Transaction) => {
+            transaction.to.balance += transaction.ammount;
+            transaction.from.balance -= transaction.ammount;
+        })
+    }
+}
+
 parseTransactions("Transactions2014.csv");
-console.log(transactions)
+console.log(transactions.at(-1))
