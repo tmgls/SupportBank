@@ -1,8 +1,7 @@
-// need classes for accounts and transactions
-//list all methods - something tracking both
 import * as fs from 'fs';
 import * as dfns from 'date-fns';
-// transaction and account classes, think we'll need a dictionary of both to avoid coupling? or no transactions on accounts
+import { tr } from 'date-fns/locale';
+// transaction and account classes
 class Account {
     name;
     balance;
@@ -26,7 +25,6 @@ class Transaction {
     }
 }
 let transactions = [];
-let accountNames = new Set(); //track unique names in upper case
 let accounts = [];
 function findAccount(name) {
     if (accounts.length > 0) {
@@ -41,7 +39,6 @@ function findAccount(name) {
 //parse csv
 function parseTransactions(filename) {
     const transactionsData = fs.readFileSync(filename, 'utf-8').split('\n');
-    console.log(transactionsData);
     transactionsData.slice(1, transactionsData.length).forEach((line) => {
         const data = line.split(',');
         const date = dfns.parse(data[0], "dd/MM/yyyy", new Date());
@@ -52,7 +49,6 @@ function parseTransactions(filename) {
         let fromAccount;
         let toAccount;
         if (accounts.length !== 0) {
-            console.log(`${to} ${from}`);
             fromAccount = accounts.find(account => account.name.toUpperCase() === from.toUpperCase());
             toAccount = accounts.find(account => account.name.toUpperCase() === to.toUpperCase());
         }
@@ -67,6 +63,30 @@ function parseTransactions(filename) {
         transactions.push(new Transaction(date, fromAccount, toAccount, narrative, ammount));
     });
 }
+//Evaluate all balances
+function evaluateBalances() {
+    if (transactions.length > 0) {
+        transactions.forEach((transaction) => {
+            transaction.to.balance += transaction.ammount;
+            transaction.from.balance -= transaction.ammount;
+        });
+    }
+}
+//
+function listAll() {
+    if (accounts.length > 0) {
+        evaluateBalances();
+        console.log("Account    : Balance");
+        accounts.forEach((account) => {
+            if (account.balance < 0) { //justifies msd
+                console.log(`${account.name.padEnd(11)} ${account.balance.toFixed(2)}`);
+            }
+            else {
+                console.log(`${account.name.padEnd(11)}  ${account.balance.toFixed(2)}`);
+            }
+        });
+    }
+}
 parseTransactions("Transactions2014.csv");
-console.log(transactions.at(-1));
+listAll();
 //# sourceMappingURL=index.js.map

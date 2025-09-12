@@ -47,7 +47,6 @@ function findAccount(name: string): Account | null {
 //parse csv
 function parseTransactions(filename: string) {
     const transactionsData = fs.readFileSync(filename, 'utf-8').split('\n');
-    console.log(transactionsData);
 
     transactionsData.slice(1, transactionsData.length).forEach((line: string) => {        //slice to avoid top
         const data: string[] = line.split(',');
@@ -62,7 +61,6 @@ function parseTransactions(filename: string) {
         let toAccount: Account | undefined;
 
         if(accounts.length !== 0){
-            console.log(`${to} ${from}`)
             fromAccount = accounts.find(account => account.name.toUpperCase() === from.toUpperCase());
             toAccount = accounts.find(account => account.name.toUpperCase() === to.toUpperCase());
         }
@@ -93,8 +91,22 @@ function evaluateBalances() {
     }
 }
 
-
 //
+function listAll() {
+    if (accounts.length > 0){
+        evaluateBalances();
+        console.log("Account    : Balance")
+        accounts.forEach((account: Account) => {
+            if (account.balance < 0){               //justifies msd
+                console.log(`${account.name.padEnd(11)} ${account.balance.toFixed(2)}`)   
+            }
+            else{
+
+                console.log(`${account.name.padEnd(11)}  ${account.balance.toFixed(2)}`)
+            }
+        })
+    }
+}
 
 parseTransactions("Transactions2014.csv");
-console.log(transactions.at(-1))
+listAll();
