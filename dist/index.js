@@ -1,8 +1,8 @@
 import * as fs from 'fs';
 import * as dfns from 'date-fns';
 import * as rs from 'readline-sync';
-import { tr } from 'date-fns/locale';
-import { REFUSED } from 'dns';
+// import { tr } from 'date-fns/locale';
+// import { REFUSED } from 'dns';
 // transaction and account classes
 class Account {
     name;
@@ -76,7 +76,6 @@ function evaluateBalances() {
 }
 function listAll() {
     if (accounts.length > 0) {
-        evaluateBalances();
         console.log("Account    : Balance");
         accounts.forEach((account) => {
             if (account.balance < 0) { //justifies msd
@@ -111,6 +110,7 @@ function listAccount(name) {
 }
 //main
 parseTransactions("Transactions2014.csv");
+evaluateBalances();
 console.log("Welcome to support bank");
 let quit = false;
 const listAllCommand = "List All";
